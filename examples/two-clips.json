@@ -1,0 +1,4 @@
+{"version": 1, "threshold": 50, "clips": [
+ {"id": "V01", "truth": [2], "predictions": []},
+ {"id": "V02", "truth": [], "predictions": [[2, 80]]}
+]}

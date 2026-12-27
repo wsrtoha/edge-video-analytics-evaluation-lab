@@ -1,0 +1,858 @@
+[
+ {
+  "id": "greedy-trap",
+  "title": "Two events, two alarms, one wrong way to pair them",
+  "why": "The alarm at frame 3 could serve either event. If it took the event at frame 2, the alarm at frame 1 would be left over. Pairing 1 with 2 and 3 with 4 finds both events.",
+  "input": {
+   "version": 1,
+   "threshold": 70,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      2,
+      4
+     ],
+     "predictions": [
+      [
+       3,
+       90
+      ],
+      [
+       1,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      2,
+      2
+     ],
+     "recall": [
+      2,
+      2
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": [
+     2,
+     2
+    ],
+    "recall": [
+     2,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "id": "false-alarm",
+  "title": "An alarm without an event",
+  "why": "There is no event, so the alarm is false. Recall has no denominator and is undefined.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [],
+     "predictions": [
+      [
+       20,
+       75
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": [
+      0,
+      1
+     ],
+     "recall": null,
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "precision": [
+     0,
+     1
+    ],
+    "recall": null
+   }
+  }
+ },
+ {
+  "id": "miss",
+  "title": "An event without an alarm",
+  "why": "No alarm was raised. Precision has no denominator and is undefined, which is different from 0.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      20
+     ],
+     "predictions": []
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": [
+      0,
+      1
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "one-frame-late",
+  "title": "An alarm one frame late, exactly at the threshold",
+  "why": "A distance of one frame matches, and a score equal to the threshold is kept.",
+  "input": {
+   "version": 1,
+   "threshold": 70,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      20
+     ],
+     "predictions": [
+      [
+       21,
+       70
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      1,
+      1
+     ],
+     "recall": [
+      1,
+      1
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": [
+     1,
+     1
+    ],
+    "recall": [
+     1,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "two-frames-late",
+  "title": "An alarm two frames late",
+  "why": "Two frames are too far apart. The same alarm is now a false alarm, and the event is a miss.",
+  "input": {
+   "version": 1,
+   "threshold": 70,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      20
+     ],
+     "predictions": [
+      [
+       22,
+       70
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": [
+      0,
+      1
+     ],
+     "recall": [
+      0,
+      1
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "precision": [
+     0,
+     1
+    ],
+    "recall": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "first-and-last-frame",
+  "title": "Frame 63 and frame 0 are not neighbors",
+  "why": "A clip does not wrap around. The alarm at frame 0 cannot match the event at frame 63.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      63
+     ],
+     "predictions": [
+      [
+       0,
+       95
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": [
+      0,
+      1
+     ],
+     "recall": [
+      0,
+      1
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "precision": [
+     0,
+     1
+    ],
+    "recall": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "empty-scene",
+  "title": "Nothing happened and nothing was reported",
+  "why": "Both fractions are undefined. An empty clip is no proof that a detector works.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [],
+     "predictions": []
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null
+   }
+  }
+ },
+ {
+  "id": "duplicate-alarm",
+  "title": "Three identical alarms for one event",
+  "why": "One alarm matches. The two repeats count as false alarms.",
+  "input": {
+   "version": 1,
+   "threshold": 60,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      4
+     ],
+     "predictions": [
+      [
+       4,
+       80
+      ],
+      [
+       4,
+       80
+      ],
+      [
+       4,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 1,
+     "fp": 2,
+     "fn": 0,
+     "precision": [
+      1,
+      3
+     ],
+     "recall": [
+      1,
+      1
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "precision": [
+     1,
+     3
+    ],
+    "recall": [
+     1,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "shared-frame",
+  "title": "Two identical alarms between two events",
+  "why": "Each alarm serves one event, so both events are found.",
+  "input": {
+   "version": 1,
+   "threshold": 60,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      3,
+      5
+     ],
+     "predictions": [
+      [
+       4,
+       80
+      ],
+      [
+       4,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      2,
+      2
+     ],
+     "recall": [
+      2,
+      2
+     ],
+     "id": "V01"
+    }
+   ],
+   "total": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": [
+     2,
+     2
+    ],
+    "recall": [
+     2,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "id": "two-clips",
+  "title": "The same frame number in two clips",
+  "why": "The event is in V01 and the alarm is in V02. They never match, although both have frame 2.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      2
+     ],
+     "predictions": []
+    },
+    {
+     "id": "V02",
+     "truth": [],
+     "predictions": [
+      [
+       2,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": [
+      0,
+      1
+     ],
+     "id": "V01"
+    },
+    {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": [
+      0,
+      1
+     ],
+     "recall": null,
+     "id": "V02"
+    }
+   ],
+   "total": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "precision": [
+     0,
+     1
+    ],
+    "recall": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "mixed-clips",
+  "title": "Totals are pooled, not averaged",
+  "why": "V01 has a precision of 1 of 1 and V03 of 0 of 3. The total is 1 of 4, while the average of the two would be one half.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V03",
+     "truth": [],
+     "predictions": [
+      [
+       1,
+       90
+      ],
+      [
+       10,
+       90
+      ],
+      [
+       20,
+       90
+      ]
+     ]
+    },
+    {
+     "id": "V01",
+     "truth": [
+      30
+     ],
+     "predictions": [
+      [
+       30,
+       60
+      ]
+     ]
+    },
+    {
+     "id": "V02",
+     "truth": [
+      5,
+      50
+     ],
+     "predictions": [
+      [
+       5,
+       40
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      1,
+      1
+     ],
+     "recall": [
+      1,
+      1
+     ],
+     "id": "V01"
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "precision": null,
+     "recall": [
+      0,
+      2
+     ],
+     "id": "V02"
+    },
+    {
+     "tp": 0,
+     "fp": 3,
+     "fn": 0,
+     "precision": [
+      0,
+      3
+     ],
+     "recall": null,
+     "id": "V03"
+    }
+   ],
+   "total": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 2,
+    "precision": [
+     1,
+     4
+    ],
+    "recall": [
+     1,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "id": "low-score-out-of-range",
+  "title": "A bad prediction below the threshold",
+  "why": "Frame 64 does not exist. The score of 10 would have been dropped anyway, but the packet is still refused as a whole.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      5
+     ],
+     "predictions": [
+      [
+       5,
+       90
+      ],
+      [
+       64,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 2,
+  "expect": {
+   "error": "INVALID"
+  }
+ },
+ {
+  "id": "repeated-event",
+  "title": "The same event listed twice",
+  "why": "Alarms may repeat, but events may not.",
+  "input": {
+   "version": 1,
+   "threshold": 50,
+   "clips": [
+    {
+     "id": "V01",
+     "truth": [
+      5,
+      5
+     ],
+     "predictions": [
+      [
+       5,
+       90
+      ]
+     ]
+    }
+   ]
+  },
+  "expect_exit": 2,
+  "expect": {
+   "error": "INVALID"
+  }
+ },
+ {
+  "id": "malformed",
+  "title": "Text that stops in the middle",
+  "why": "The document is not complete JSON.",
+  "input": "{\"version\": 1, \"threshold\": 50, \"clips\": [",
+  "expect_exit": 2,
+  "expect": {
+   "error": "INVALID"
+  }
+ },
+ {
+  "id": "drawn-at-50",
+  "title": "Generated clips at threshold 50",
+  "why": "All three planned events are found, the dim square one frame late. The bright bar in V03 scores 62 and causes a false alarm.",
+  "drawn_at": 50,
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "id": "V01"
+    },
+    {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      2,
+      2
+     ],
+     "recall": [
+      2,
+      2
+     ],
+     "id": "V02"
+    },
+    {
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "precision": [
+      1,
+      2
+     ],
+     "recall": [
+      1,
+      1
+     ],
+     "id": "V03"
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "id": "V04"
+    }
+   ],
+   "total": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 0,
+    "precision": [
+     3,
+     4
+    ],
+    "recall": [
+     3,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "id": "drawn-at-70",
+  "title": "Generated clips at threshold 70",
+  "why": "The predictions are the same as at 50. The bar is gone, and so is the dim square in V02, whose best score is 54.",
+  "drawn_at": 70,
+  "expect_exit": 0,
+  "expect": {
+   "clips": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "id": "V01"
+    },
+    {
+     "tp": 1,
+     "fp": 0,
+     "fn": 1,
+     "precision": [
+      1,
+      1
+     ],
+     "recall": [
+      1,
+      2
+     ],
+     "id": "V02"
+    },
+    {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": [
+      1,
+      1
+     ],
+     "recall": [
+      1,
+      1
+     ],
+     "id": "V03"
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "id": "V04"
+    }
+   ],
+   "total": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "precision": [
+     2,
+     2
+    ],
+    "recall": [
+     2,
+     3
+    ]
+   }
+  }
+ }
+]

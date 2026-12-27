@@ -1,0 +1,14 @@
+flowchart LR
+    literal["packet as JSON"] --> parse["parse: strict JSON, 16384 bytes"]
+    plan["planned motion"] --> truth["truth: first frame in the region"]
+    plan --> pixels["pixels: 64 frames per clip"]
+    pixels --> alarms["alarms: region brightness as a score"]
+    truth --> parse
+    alarms --> parse
+    parse --> validate["validate: fields, frames and scores"]
+    validate --> keep["keep scores at or above the threshold"]
+    keep --> pair["pair one to one inside each clip"]
+    pair --> counts["matches, false alarms, misses and fractions"]
+    counts --> reader["report for a reader"]
+    parse -->|refused| invalid["INVALID, exit 2"]
+    validate -->|refused| invalid
